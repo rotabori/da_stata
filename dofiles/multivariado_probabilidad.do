@@ -18,6 +18,8 @@
 
 *2.1 DISCRETA: UN DADO U{1,...,6};
     #delimit ;
+    /* BORRAR DATOS */
+    clear;
     /* SEIS VALORES */
     set obs 6;
     /* VALORES 1 A 6 */
@@ -80,6 +82,10 @@
 
 *2.4 SIMULACIÓN U(1,5);
     #delimit ;
+    /* BORRAR DATOS */
+    clear;
+    /* 1,000 OBSERVACIONES */
+    set obs 1000;
     /* MISMA SEMILLA */
     set seed 123456;
     /* U(1,5) CON runiform(a,b) */
@@ -97,6 +103,12 @@
 
 *2.5 SIMULACIÓN DEL DADO;
     #delimit ;
+    /* BORRAR DATOS */
+    clear;
+    /* 1,000 OBSERVACIONES */
+    set obs 1000;
+    /* SEMILLA */
+    set seed 123456;
     /* ENTEROS 1 A 6 CON EL MISMO PESO */
     generate dado = runiformint(1,6);
         label var dado "Dado";
@@ -456,6 +468,20 @@
 
 *8.4 SUMA DE NORMALES;
     #delimit ;
+    /* BORRAR DATOS */
+    clear;
+    /* 1,000 OBSERVACIONES */
+    set obs 1000;
+    /* LAS MISMAS NORMALES DE 8.3: n1 Y n2 CON SEMILLA 123456, n3 CON SEMILLA 654321 */
+    set seed 123456;
+    generate n1 = rnormal();
+        label var n1 "n1 = N(0,1)";
+    set seed 123456;
+    generate n2 = rnormal(0,1);
+        label var n2 "n2 = N(0,1), igual a n1";
+    set seed 654321;
+    generate n3 = rnormal(0,1);
+        label var n3 "n3 = N(0,1)";
     /* n4 = n2 + n3 */
     generate n4 = n2 + n3;
         label var n4 "n4 = n2 + n3";
@@ -775,6 +801,8 @@
         legend(order(1 "Hombre" 2 "Mujer"))
         name(est_pob_genero, replace)
         ;
+    /* SEMILLA: LAS MISMAS MUESTRAS CADA VEZ */
+    set seed 123456;
     /* ORDEN ALEATORIO DENTRO DE CADA GÉNERO */
     generate aux_u = runiform();
     /* ORDENAR POR GÉNERO Y AL AZAR */
