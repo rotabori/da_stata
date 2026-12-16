@@ -1,580 +1,302 @@
-** PROJECT: ANALISIS DE DATOS
-** PROGRAM: multivariado_preliminares.do
-** PROGRAM TASK: FUNCTIONS, GRAPHS, PROBABILITY DISTRIBUTIONS AND SAMPLING DISTRIBUTIONS
-** AUTHOR: RODRIGO TABORDA
-** DATE CREATED: 2019/05/26
-** DATE REVISION 1: 2020/04/07
-** DATE REVISION 2: 2026/10/13
-** DATE REVISION #:
+*PROYECTO DATA ANALISIS
+*MULTIVARIADO_PRELIMINARES.DO
+*FECHA: 20261214 (CREADO: 20190526; REVISIONES: 20200407, 20261013)
+*ACOMPAÑA A: text\multivariado_preliminares.tex (notación, funciones, variable aleatoria, tendencia central, dispersión, posición, correlación)
 
-********************************************************************;
-** #0 ** PROGRAM SETUP;
-********************************************************************;
-
-** #0.1 ** CLEAR AND DELIMITER;
-
-    /*CLEAR DATA, GRAPHS AND STORED RESULTS*/
-    clear all
-
-    /*COMMANDS END ONLY WHEN A SEMICOLON IS FOUND*/
+    clear
     #delimit ;
 
-********************************************************************;
-** #10 ** FUNCTIONS;
-********************************************************************;
+*********************************************************************;
+*1. LIMPIAR;
 
-** #10.1 ** LINEAR FUNCTIONS;
+    /* BORRAR GRÁFICOS EN MEMORIA */
+    graph drop _all;
+    /* BORRAR DATOS EN MEMORIA */
+    clear;
+    /* SEMILLA PARA QUE LOS RESULTADOS SE PUEDAN REPRODUCIR */
+    set seed 20261214;
 
-    /*y = x, SQUARE GRAPH WITH AXES AT 0*/
-    twoway function y = x, range(-7 7) yline(0) xline(0) xsize(5) ysize(5);
+*********************************************************************;
+*2. NOTACIÓN: SUBÍNDICE, SUMATORIA, INTERVALOS;
 
-    /*y = 0.5x, SMALLER SLOPE*/
-    twoway function y = .5*x, range(-5 5) yline(0) xline(0) xsize(5) ysize(5);
+*2.1 LISTA DE VALORES w1, w2, ..., w8;
+    /* INPUT NO FUNCIONA CON #DELIMIT ; */
+    #delimit cr
+    /* ESCRIBIR LA LISTA */
+    input w
+    7
+    11
+    11
+    8
+    12
+    7
+    6
+    6
+    end
+    /* VOLVER A #DELIMIT ; */
+    #delimit ;
+        label var w "w";
 
-** #10.2 ** LOGARITHMS;
+*2.2 SUBÍNDICE;
+    /* EL SUBÍNDICE i ES LA POSICIÓN EN LA LISTA */
+    generate i = _n;
+        label var i "Subíndice (i)";
+    /* VER i Y w(i) */
+    list i w;
 
-    /*NATURAL LOG*/
-    twoway function y = ln(x), range(-1 7) yline(0) xline(0);
+*2.3 SUMATORIA;
+    /* SUMA ACUMULADA: w1, w1+w2, w1+w2+w3, ... */
+    generate w_acum = sum(w);
+        label var w_acum "Suma acumulada de w";
+    /* VER LA SUMA ACUMULADA */
+    list i w w_acum;
+    /* SUMATORIA DE i = 1 A 8 */
+    tabstat w, statistics(sum);
 
-    /*BASE 10 LOG*/
-    twoway function y = log10(x), range(-1 7) yline(0) xline(0);
+*2.4 INTERVALOS;
+    /* ABIERTO (6,11): 6 < w < 11 */
+    count if w > 6 & w < 11;
+    /* CERRADO [6,11]: 6 <= w <= 11 */
+    count if w >= 6 & w <= 11;
+    /* CERRADO-ABIERTO [6,11): 6 <= w < 11 */
+    count if w >= 6 & w < 11;
+    /* ABIERTO-CERRADO (6,11]: 6 < w <= 11 */
+    count if w > 6 & w <= 11;
 
-    /*BOTH LOGS IN ONE GRAPH*/
+*********************************************************************;
+*3. FUNCIONES;
+
+*3.1 FUNCIÓN LINEAL;
+    /* y = x, CON EJES EN 0 */
+    twoway function y = x, range(-7 7) yline(0) xline(0) xsize(5) ysize(5) name(f_lineal, replace);
+    /* y = 0.5x, MENOR PENDIENTE */
+    twoway function y = 0.5*x, range(-7 7) yline(0) xline(0) xsize(5) ysize(5) name(f_lineal05, replace);
+
+*3.2 FUNCIÓN LOGARITMO;
+    /* log2(8) = 3 PORQUE 2^3 = 8 */
+    display ln(8)/ln(2);
+    /* COMPROBAR: 2^3 */
+    display 2^3;
+    /* LOGARITMO BASE 10 */
+    twoway function y = log10(x), range(0.1 7) yline(0) xline(0) name(f_log10, replace);
+
+*3.3 FUNCIÓN LOGARITMO NATURAL;
+    /* EL NÚMERO e */
+    display exp(1);
+    /* LOGARITMO NATURAL */
+    twoway function y = ln(x), range(0.1 7) yline(0) xline(0) name(f_ln, replace);
+    /* LOS DOS LOGARITMOS EN UN GRÁFICO */
     twoway
-        (function y = ln(x), range(-1 7))
-        (function y = log10(x), range(-1 7))
+        (function y = ln(x), range(0.1 7))
+        (function y = log10(x), range(0.1 7))
         ,
         yline(0) xline(0)
         legend(order(1 "Ln" 2 "Log 10") position(6) rows(1))
+        name(f_logs, replace)
         ;
+    /* LOGARITMO NATURAL DE LA LISTA w */
+    generate w_ln = ln(w);
+        label var w_ln "w (Ln)";
+    /* VER w Y SU LOGARITMO */
+    list w w_ln;
 
-********************************************************************;
-** #20 ** GRAPHS;
-********************************************************************;
+*********************************************************************;
+*4. VARIABLE ALEATORIA;
 
-** #20.1 ** BAR GRAPH;
-
-    /*TEMPLATE: MEAN OF var1 BY id, SORTED, WITH VALUES ON BARS*/
-    graph bar (mean) var1
-        ,
-        over(id, sort(1) descending label(angle(25)))
-        blabel(bar, position(outside) format(%5.1f))
-        ytitle(Título)
-        subtitle(Sub-título)
-        name(nombre, replace)
-        ;
-
-    /*EXAMPLE: MEAN wifi SPEED BY CELLPHONE BRAND*/
-    graph bar (mean) wifi
-        ,
-        over(wifi_celular, sort(1) descending label(angle(25)))
-        blabel(bar, position(outside) format(%5.1f))
-        subtitle(Celular)
-        ytitle(Mbps)
-        name(celular_mean, replace)
-        ;
-
-** #20.2 ** BOX PLOT;
-
-    /*TEMPLATE: BOX PLOT OF var1 BY id*/
-    graph box var1, over(id);
-
-    /*EXAMPLE: CAR PRICE BY FUEL TYPE*/
-    graph box ad_price_mill, over(car_fuel_num);
-
-** #20.3 ** HISTOGRAM + BOX PLOT;
-
-    /*DESCRIPTIVE STATISTICS*/
-    summarize ad_price_mill;
-
-    /*HISTOGRAM IN PERCENT*/
-    histogram ad_price_mill, percent width(5) xsize(5) ytitle("") name(hist, replace);
-
-    /*HORIZONTAL BOX PLOT*/
-    graph hbox ad_price_mill, ysize(2) xsize(5) name(hbox, replace);
-
-    /*STACK BOTH GRAPHS*/
-    graph combine hist hbox, cols(1);
-
-********************************************************************;
-** #30 ** BINOMIAL DISTRIBUTION;
-********************************************************************;
-
-** #30.1 ** SETUP;
-
-    /*START FROM EMPTY DATA*/
-    clear all;
-
-    /*61 OBSERVATIONS: k = 0, 1, ..., 60*/
-    set obs 61;
-
-    /*NUMBER OF SUCCESSES*/
-    generate k = _n - 1;
-
-** #30.2 ** PROBABILITY P(X = k);
-
-    /*p = 0.25*/
-    generate binomial_prob025 = binomialp(_N-1, _n-1, 0.25);
-
-    /*p = 0.50*/
-    generate binomial_prob05 = binomialp(_N-1, _n-1, 0.5);
-
-    /*p = 0.75*/
-    generate binomial_prob075 = binomialp(_N-1, _n-1, 0.75);
-
-** #30.3 ** CUMULATIVE PROBABILITY P(X < k);
-
-    /*p = 0.25*/
-    generate binomial_cum025 = 1 - binomialtail(_N-1, _n-1, 0.25);
-
-    /*p = 0.50*/
-    generate binomial_cum05 = 1 - binomialtail(_N-1, _n-1, 0.5);
-
-    /*p = 0.75*/
-    generate binomial_cum075 = 1 - binomialtail(_N-1, _n-1, 0.75);
-
-** #30.4 ** GRAPHS;
-
-    /*PROBABILITY FUNCTIONS*/
-    twoway connected binomial_prob* k, xline(25 50 75) name(binomial_prob, replace);
-
-    /*CUMULATIVE FUNCTIONS*/
-    twoway connected binomial_cum* k, yline(.25 .5 .75) name(binomial_cum, replace);
-
-********************************************************************;
-** #40 ** UNIFORM DISTRIBUTION;
-********************************************************************;
-
-** #40.1 ** THEORETICAL UNIFORM;
-
-    /*START FROM EMPTY DATA*/
+    /* BORRAR LA LISTA */
     clear;
-
-    /*100 OBSERVATIONS*/
-    set obs 100;
-
-    /*SAME DENSITY FOR EVERY VALUE*/
-    generate x_d = 1;
-
-    /*VALUES 1 TO 100*/
-    generate x = _n;
-
-    /*DENSITY GRAPH*/
-    twoway connected x_d x, sort msize(tiny) name(a, replace);
-
-    /*CUMULATIVE PROBABILITY*/
-    generate p_cum = sum(x_d)/_N;
-
-    /*CUMULATIVE GRAPH*/
-    twoway connected p_cum x, sort msize(tiny) name(b, replace);
-
-    /*STACK BOTH GRAPHS*/
-    graph combine b a, cols(1) ysize(8);
-
-    /*REMOVE GRAPHS FROM MEMORY*/
-    graph drop a b;
-
-** #40.2 ** CONTINUOUS U(0,1);
-
-    /*START FROM EMPTY DATA*/
-    clear;
-
-    /*1,000 OBSERVATIONS*/
-    set obs 1000;
-
-    /*SEED: SAME RANDOM NUMBERS EVERY RUN*/
-    set seed 123456;
-
-    /*U(0,1), DEFAULT LIMITS*/
-    generate u1 = runiform();
-
-    /*LABEL*/
-    label variable u1 "u1 = U(0,1)";
-
-    /*STATISTICS*/
-    summarize u1;
-
-    /*HISTOGRAM*/
-    histogram u1;
-
-    /*SAME SEED*/
-    set seed 123456;
-
-    /*U(0,1), EXPLICIT LIMITS*/
-    generate u2 = runiform(0,1);
-
-    /*LABEL*/
-    label variable u2 "u2 = U(0,1)";
-
-    /*STATISTICS*/
-    summarize u2;
-
-    /*HISTOGRAM*/
-    histogram u2;
-
-    /*SAME SEED, SAME NUMBERS: A STRAIGHT LINE*/
-    scatter u1 u2;
-
-** #40.3 ** DISCRETE U(0,1);
-
-    /*ROUND TO 0 OR 1*/
-    generate u2a = round(u2);
-
-    /*LABEL*/
-    label variable u2a "u2a = U(0,1) discreta";
-
-    /*STATISTICS*/
-    summarize u2a;
-
-    /*HISTOGRAM, DEFAULT BINS*/
-    histogram u2a;
-
-    /*HISTOGRAM, ONE BAR PER VALUE*/
-    histogram u2a, discrete;
-
-    /*CREATE A VALUE LABEL*/
-    label define genero 0 "Hombre" 1 "Mujer";
-
-    /*ATTACH IT TO u2a*/
-    label values u2a genero;
-
-    /*HISTOGRAM OF u1 BY GROUP*/
-    histogram u1, by(u2a);
-
-** #40.4 ** CONTINUOUS U(1,5);
-
-    /*SAME SEED*/
-    set seed 123456;
-
-    /*U(1,5) WITH runiform(a,b)*/
-    generate u3 = runiform(1,5);
-
-    /*LABEL*/
-    label variable u3 "u3 = U(1,5)";
-
-    /*STATISTICS*/
-    summarize u3;
-
-    /*HISTOGRAM*/
-    histogram u3;
-
-    /*SAME SEED*/
-    set seed 123456;
-
-    /*U(a,b) BY HAND: (b-a)*runiform() + a = (5-1)*runiform() + 1*/
-    generate double u3a = (4)*runiform() + 1;
-
-    /*LABEL*/
-    label variable u3a "u3a = U(1,5)";
-
-    /*STATISTICS*/
-    summarize u3a;
-
-    /*HISTOGRAM*/
-    histogram u3a;
-
-** #40.5 ** DISCRETE U(1,5);
-
-    /*ROUND u3 (1 AND 5 GET HALF THE WEIGHT)*/
-    generate u3b = round(u3);
-
-    /*LABEL*/
-    label variable u3b "u3b = U(1,5) discreta";
-
-    /*STATISTICS*/
-    summarize u3b;
-
-    /*HISTOGRAM, DEFAULT BINS*/
-    histogram u3b;
-
-    /*HISTOGRAM, ONE BAR PER VALUE*/
-    histogram u3b, discrete;
-
-    /*SAME SEED*/
-    set seed 123456;
-
-    /*DISCRETE U(1,5), EQUAL WEIGHT FOR EVERY VALUE*/
-    generate u3c = floor((5-1+1)*runiform() + 1);
-
-    /*LABEL*/
-    label variable u3c "u3c = U(1,5) discreta";
-
-    /*STATISTICS*/
-    summarize u3c;
-
-    /*HISTOGRAM*/
-    histogram u3c, discrete;
-
-********************************************************************;
-** #50 ** NORMAL DISTRIBUTION;
-********************************************************************;
-
-** #50.1 ** STANDARD NORMAL N(0,1);
-
-    /*SAME SEED*/
-    set seed 123456;
-
-    /*N(0,1), DEFAULT PARAMETERS*/
-    generate n1 = rnormal();
-
-    /*LABEL*/
-    label variable n1 "n1 = N(0,1)";
-
-    /*STATISTICS*/
-    summarize n1;
-
-    /*HISTOGRAM*/
-    histogram n1;
-
-    /*SAME SEED*/
-    set seed 123456;
-
-    /*N(0,1), EXPLICIT PARAMETERS*/
-    generate n2 = rnormal(0,1);
-
-    /*LABEL*/
-    label variable n2 "n2 = N(0,1), igual a n1";
-
-    /*STATISTICS*/
-    summarize n2;
-
-    /*HISTOGRAM*/
-    histogram n2;
-
-    /*SAME SEED, SAME NUMBERS: A STRAIGHT LINE*/
-    scatter n1 n2;
-
-** #50.2 ** DIFFERENT SEED;
-
-    /*NEW SEED*/
-    set seed 654321;
-
-    /*N(0,1), DIFFERENT NUMBERS*/
-    generate n3 = rnormal(0,1);
-
-    /*LABEL*/
-    label variable n3 "n3 = N(0,1)";
-
-    /*STATISTICS*/
-    summarize n3;
-
-    /*HISTOGRAM*/
-    histogram n3;
-
-    /*DIFFERENT SEED: NO RELATION*/
-    scatter n1 n3;
-
-** #50.3 ** SUM OF NORMALS;
-
-    /*n4 = n2 + n3*/
-    generate n4 = n2 + n3;
-
-    /*LABEL*/
-    label variable n4 "n4 = n2 + n3";
-
-    /*STATISTICS*/
-    summarize n4;
-
-    /*HISTOGRAM*/
-    histogram n4;
-
-    /*n4 SHARES n2 = n1: POSITIVE RELATION*/
-    scatter n1 n4;
-
-    /*SAME SCATTER BY GROUP*/
-    scatter n1 n4, by(u2a);
-
-    /*ALL NORMALS, PAIRWISE*/
-    graph matrix n*, half;
-
-** #50.4 ** FINAL DESCRIPTION;
-
-    /*LABEL THE DATASET*/
-    label data "Datos simulados distribución uniforme y normal";
-
-    /*STATISTICS FOR ALL VARIABLES*/
-    summarize;
-
-    /*VARIABLES, TYPES AND LABELS*/
+    /* 500 EMPLEADOS DE UNA EMPRESA */
+    set obs 500;
+    /* IDENTIFICADOR DEL EMPLEADO */
+    generate id = _n;
+        label var id "Empleado (Id)";
+
+*4.1 CONTINUA (SOLO POSITIVA): SALARIO;
+    /* SALARIO MENSUAL (COP), MEDIANA CERCA DE 3.3 MILLONES */
+    generate salario = round(exp(rnormal(15,0.4)), 1000);
+        label var salario "Salario mensual ($ COP)";
+    /* DISTRIBUCIÓN DEL SALARIO */
+    histogram salario, name(h_salario, replace);
+    /* LOGARITMO NATURAL DEL SALARIO */
+    generate salario_ln = ln(salario);
+        label var salario_ln "Salario mensual ($ COP) (Ln)";
+    /* DISTRIBUCIÓN DEL LOGARITMO: MÁS SIMÉTRICA */
+    histogram salario_ln, name(h_salario_ln, replace);
+
+*4.2 DISCRETA: NÚMERO DE HIJOS;
+    /* NÚMERO DE HIJOS (0, 1, 2, ...) */
+    generate hijos = rpoisson(1.2);
+        label var hijos "Hijos (Número)";
+    /* FRECUENCIAS */
+    tabulate hijos;
+    /* UNA BARRA POR VALOR */
+    histogram hijos, discrete name(h_hijos, replace);
+
+*4.3 CONSTANTE: NO HAY NADA QUE DECIR;
+    /* TODOS TIENEN EL MISMO VALOR */
+    generate constante = 1;
+        label var constante "Constante";
+    /* DESVIACIÓN ESTÁNDAR = 0: NO VARÍA */
+    summarize salario hijos constante;
+
+*********************************************************************;
+*5. ORGANIZACIÓN DE LOS DATOS;
+
+    /* MATRIZ X DE n FILAS (UNIDADES) Y k COLUMNAS (VARIABLES) */
+    display "n = " _N "   k = " c(k);
+    /* PRIMERAS FILAS DE LA MATRIZ */
+    list in 1/5;
+    /* MUCHAS UNIDADES EN UN SOLO MOMENTO: CORTE TRANSVERSAL */
     describe;
 
-********************************************************************;
-** #60 ** T, CHI2 AND F DISTRIBUTIONS;
-********************************************************************;
+*********************************************************************;
+*6. MEDIDAS DE TENDENCIA CENTRAL;
 
-** #60.1 ** T DISTRIBUTION;
-
-    /*t DENSITY WITH 1, 2 AND 3 DEGREES OF FREEDOM*/
-    twoway
-        (function t_pdf = tden(1,x), range(-4 4))
-        (function t_pdf = tden(2,x), range(-4 4))
-        (function t_pdf = tden(3,x), range(-4 4))
-        ;
-
-** #60.2 ** CHI2 DISTRIBUTION;
-
-    /*CHI2 DENSITY WITH 1, 2 AND 3 DEGREES OF FREEDOM*/
-    twoway
-        (function chi2_pdf = chi2den(1,x), range(0 50))
-        (function chi2_pdf = chi2den(2,x), range(0 50))
-        (function chi2_pdf = chi2den(3,x), range(0 50))
-        ;
-
-** #60.3 ** F DISTRIBUTION;
-
-    /*F DENSITY WITH (1,1), (2,5), (5,10) AND (10,20) DEGREES OF FREEDOM*/
-    twoway
-        (function f_pdf = Fden(1,1,x), range(0 15))
-        (function f_pdf = Fden(2,5,x), range(0 15))
-        (function f_pdf = Fden(5,10,x), range(0 15))
-        (function f_pdf = Fden(10,20,x), range(0 15))
-        ;
-
-********************************************************************;
-** #70 ** SAMPLING DISTRIBUTION;
-********************************************************************;
-
-** #70.1 ** NORMAL POPULATION, SAMPLING WITHOUT REPLACEMENT;
-
-    /*START FROM EMPTY DATA*/
+    /* BORRAR LOS DATOS DE EMPLEADOS */
     clear;
+    /* INPUT NO FUNCIONA CON #DELIMIT ; */
+    #delimit cr
+    /* x Y y DE LA PRESENTACIÓN, PESO PARA PROMEDIO PONDERADO, LISTAS A Y B DE LA MEDIANA */
+    input x y peso a b
+    7  15 1 11  1
+    11 20 2 11  4
+    11 23 1 16  8
+    8  17 1 17  8
+    12 25 2 25 10
+    7  13 1  . 16
+    6  12 1  . 16
+    6  14 1  . 19
+    end
+    /* VOLVER A #DELIMIT ; */
+    #delimit ;
+        label var x    "x";
+        label var y    "y";
+        label var peso "Peso (w)";
+        label var a    "Lista A";
+        label var b    "Lista B";
 
-    /*POPULATION OF 1,000,000*/
-    set obs 1000000;
+*6.1 PROMEDIO;
+    /* PROMEDIO CON STATA */
+    summarize x;
+    /* SUMA DE x */
+    tabstat x, statistics(sum n);
+    /* PROMEDIO A MANO: 68 / 8 = 8.5 */
+    display 68/8;
 
-    /*SEED*/
-    set seed 71772;
+*6.2 PROMEDIO PONDERADO;
+    /* PESO POR VALOR */
+    generate peso_x = peso*x;
+        label var peso_x "Peso x x";
+    /* SUMA DE PESO*x Y SUMA DE PESOS */
+    tabstat peso_x peso, statistics(sum);
+    /* PROMEDIO PONDERADO CON STATA */
+    summarize x [aweight = peso];
 
-    /*POPULATION: N(500,150)*/
-    generate x_1 = rnormal(500,150);
+*6.3 MEDIANA;
+    /* MEDIANA DE x */
+    tabstat x, statistics(p50);
+    /* LISTA A (5 VALORES): EL DE LA MITAD = 16 */
+    /* LISTA B (8 VALORES): PROMEDIO DEL 4o Y 5o = (8 + 10)/2 = 9 */
+    tabstat a b, statistics(n p50);
 
-    /*POPULATION MEAN AND SD*/
-    tabstat x_1, statistics(mean sd);
+*6.4 MODA;
+    /* FRECUENCIA DE CADA VALOR */
+    tabulate x;
+    /* 6, 7 Y 11 SE REPITEN DOS VECES: LA MODA NO ES ÚNICA */
+    egen moda_min = mode(x), minmode;
+        label var moda_min "Moda (menor)";
+    /* LA MODA MÁS GRANDE */
+    egen moda_max = mode(x), maxmode;
+        label var moda_max "Moda (mayor)";
+    /* VER LAS DOS */
+    list moda_min moda_max in 1;
 
-    /*POPULATION HISTOGRAM*/
-    histogram x_1, title(Población) name(pop_hist, replace);
+*********************************************************************;
+*7. MEDIDAS DE DISPERSIÓN;
 
-    /*RANDOM ORDER*/
-    tempvar sortorder;
-    generate `sortorder' = runiform();
-    sort `sortorder';
+*7.1 SUMA DE DESVIACIONES;
+    /* DESVIACIÓN DEL PROMEDIO: d = x - 8.5 */
+    generate d = x - 8.5;
+        label var d "Desviación (d)";
+    /* LA SUMA DE LAS DESVIACIONES ES 0 */
+    tabstat d, statistics(sum);
 
-    /*ASSIGN 5,000 SAMPLES OF 200 OBSERVATIONS EACH*/
-    egen sample_id = seq(), from(1) to(5000) block(1);
+*7.2 DESVIACIÓN ESTÁNDAR Y VARIANZA;
+    /* DESVIACIÓN AL CUADRADO */
+    generate d2 = d^2;
+        label var d2 "Desviación al cuadrado (d^2)";
+    /* SUMA DE d^2 */
+    tabstat d2, statistics(sum);
+    /* VARIANZA DIVIDIENDO POR n = 8 */
+    display 42/8;
+    /* DESVIACIÓN ESTÁNDAR DIVIDIENDO POR n */
+    display sqrt(42/8);
+    /* STATA DIVIDE POR n - 1 = 7 (MUESTRA) */
+    tabstat x, statistics(var sd);
+    /* COMPROBAR: DIVIDIENDO POR n - 1 */
+    display sqrt(42/7);
+    /* COEFICIENTE DE VARIACIÓN = sd / PROMEDIO */
+    tabstat x, statistics(cv);
 
-    /*MEAN OF EACH SAMPLE*/
-    egen sample_mean = mean(x_1), by(sample_id);
+*7.3 RANGO Y RANGO MEDIO;
+    /* MÍNIMO, MÁXIMO Y RANGO */
+    tabstat x, statistics(min max range);
+    /* RANGO MEDIO = (MÍNIMO + MÁXIMO) / 2 */
+    display (6 + 12)/2;
 
-    /*ONE ROW PER SAMPLE*/
-    collapse (mean) sample_mean, by(sample_id);
+*********************************************************************;
+*8. MEDIDAS DE POSICIÓN Y ESTANDARIZACIÓN;
 
-    /*HISTOGRAM OF SAMPLE MEANS*/
-    histogram sample_mean, title(Muestra) name(muestra_hist, replace);
+*8.1 CUARTILES Y PERCENTILES;
+    /* Q1, Q2 (MEDIANA), Q3 Y RANGO INTERCUARTIL */
+    tabstat x, statistics(p25 p50 p75 iqr);
+    /* PERCENTILES Y OTRAS MEDIDAS */
+    summarize x, detail;
 
-    /*MEAN AND SD OF SAMPLE MEANS*/
-    tabstat sample_mean, statistics(mean sd);
+*8.2 PUNTAJE z;
+    /* z = (x - PROMEDIO) / DESVIACIÓN ESTÁNDAR (STATA USA n - 1) */
+    generate z = (x - 8.5)/sqrt(42/7);
+        label var z "x estandarizada (z)";
+    /* LO MISMO CON STATA */
+    egen z_stata = std(x);
+        label var z_stata "x estandarizada (z, Stata)";
+    /* COMPARAR */
+    list x z z_stata;
+    /* z TIENE PROMEDIO 0 Y DESVIACIÓN ESTÁNDAR 1 */
+    summarize z;
 
-** #70.2 ** UNIFORM POPULATION, SAMPLING WITHOUT REPLACEMENT;
+*********************************************************************;
+*9. COVARIANZA Y CORRELACIÓN;
 
-    /*START FROM EMPTY DATA*/
-    clear;
+*9.1 DATOS BIVARIADOS;
+    /* PARES (x, y) */
+    list x y;
+    /* GRÁFICO DE DISPERSIÓN */
+    twoway scatter y x, name(dispersion, replace);
 
-    /*POPULATION OF 1,000,000*/
-    set obs 1000000;
+*9.2 COVARIANZA;
+    /* DESVIACIÓN DE y: PROMEDIO DE y = 17.375 */
+    summarize y;
+    /* DESVIACIÓN DE y */
+    generate d_y = y - 17.375;
+        label var d_y "Desviación de y";
+    /* PRODUCTO DE DESVIACIONES */
+    generate d_xy = d*d_y;
+        label var d_xy "Producto de desviaciones (x, y)";
+    /* SUMA DEL PRODUCTO */
+    tabstat d_xy, statistics(sum);
+    /* COVARIANZA CON STATA (DIVIDE POR n - 1) */
+    correlate x y, covariance;
 
-    /*SEED*/
-    set seed 71772;
+*9.3 CORRELACIÓN;
+    /* CORRELACIÓN DE PEARSON */
+    correlate x y;
+    /* NO CAMBIA CON UNA TRANSFORMACIÓN LINEAL DE x */
+    generate x_lineal = 2*x + 10;
+        label var x_lineal "2x + 10";
+    /* MISMA CORRELACIÓN */
+    correlate x_lineal y;
 
-    /*POPULATION: U(0,1)*/
-    generate x_1 = runiform();
+*********************************************************************;
 
-    /*POPULATION MEAN AND SD*/
-    tabstat x_1, statistics(mean sd);
-
-    /*POPULATION HISTOGRAM*/
-    histogram x_1, title(Población) name(pop_hist, replace);
-
-    /*RANDOM ORDER*/
-    tempvar sortorder;
-    generate `sortorder' = runiform();
-    sort `sortorder';
-
-    /*ASSIGN 5,000 SAMPLES OF 200 OBSERVATIONS EACH*/
-    egen sample_id = seq(), from(1) to(5000) block(1);
-
-    /*MEAN OF EACH SAMPLE*/
-    egen sample_mean = mean(x_1), by(sample_id);
-
-    /*ONE ROW PER SAMPLE*/
-    collapse (mean) sample_mean, by(sample_id);
-
-    /*HISTOGRAM OF SAMPLE MEANS*/
-    histogram sample_mean, title(Muestra) name(muestra_hist, replace);
-
-    /*MEAN AND SD OF SAMPLE MEANS*/
-    tabstat sample_mean, statistics(mean sd);
-
-** #70.3 ** REAL DATA, SAMPLING WITHOUT REPLACEMENT;
-
-    /*OPEN STUDENT SURVEY*/
-    use http://rodrigotaborda.com/ad/data/ee/encuesta_estudiantes_202yxx_old.dta, clear;
-
-    /*KEEP HEIGHT AND GENDER*/
-    keep estatura genero_num;
-
-    /*HEIGHT BY GENDER*/
-    tabstat estatura, statistics(mean sd n) by(genero_num);
-
-    /*HEIGHT HISTOGRAM*/
-    histogram estatura, title(Estatura) name(pop_hist, replace);
-
-    /*OVERLAPPING HISTOGRAMS BY GENDER*/
-    twoway
-        (histogram estatura if genero_num == 0, color(blue%50) percent)
-        (histogram estatura if genero_num == 1, color(red%50) percent)
-        ,
-        legend(order(1 "Hombre" 2 "Mujer"))
-        ;
-
-    /*DENSITIES BY GENDER*/
-    twoway
-        (kdensity estatura if genero_num == 0)
-        (kdensity estatura if genero_num == 1)
-        ,
-        name(pop_kd, replace)
-        ;
-
-    /*RANDOM ORDER WITHIN GENDER*/
-    tempvar sortorder;
-    generate `sortorder' = runiform();
-    sort genero_num `sortorder';
-
-    /*ASSIGN 125 SAMPLES*/
-    egen sample_id = seq(), from(1) to(125) block(1);
-
-    /*MEAN HEIGHT OF EACH SAMPLE, BY GENDER*/
-    egen estatura_sample_mu = mean(estatura), by(sample_id genero_num);
-
-    /*ONE ROW PER SAMPLE AND GENDER*/
-    collapse (mean) estatura_sample_mu, by(sample_id genero_num);
-
-    /*SAMPLE MEANS BY GENDER*/
-    tabstat estatura_sample_mu, statistics(mean sd n) by(genero_num);
-
-    /*HISTOGRAM OF SAMPLE MEANS*/
-    histogram estatura_sample_mu, title(Muestra) name(muestra_hist, replace);
-
-    /*DENSITIES OF SAMPLE MEANS BY GENDER*/
-    twoway
-        (kdensity estatura_sample_mu if genero_num == 0)
-        (kdensity estatura_sample_mu if genero_num == 1)
-        ,
-        name(muestra_kd, replace)
-        ;
-
-********************************************************************;
-** #99 ** GOOD BYE;
-********************************************************************;
-
-    /*CLEAR DATA FROM MEMORY*/
-*    clear;
+    #delimit cr

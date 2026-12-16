@@ -17,6 +17,7 @@
 *2. DISTRIBUCIÓN UNIFORME;
 
 *2.1 DISCRETA: UN DADO U{1,...,6};
+    #delimit ;
     /* SEIS VALORES */
     set obs 6;
     /* VALORES 1 A 6 */
@@ -40,6 +41,7 @@
     display (6^2 - 1)/12;
 
 *2.2 CONTINUA: ESPERA DEL BUS U(0,15);
+    #delimit ;
     /* FDP: f(x) = 1/15 */
     twoway function y = 1/15, range(0 15) name(unif_c_fdp, replace);
     /* FDA: F(x) = x/15 */
@@ -54,6 +56,7 @@
     display 15/sqrt(12);
 
 *2.3 SIMULACIÓN U(0,1);
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* 1,000 OBSERVACIONES */
@@ -76,6 +79,7 @@
     scatter u1 u2, name(s_u1u2, replace);
 
 *2.4 SIMULACIÓN U(1,5);
+    #delimit ;
     /* MISMA SEMILLA */
     set seed 123456;
     /* U(1,5) CON runiform(a,b) */
@@ -92,6 +96,7 @@
     histogram u3, name(h_u3, replace);
 
 *2.5 SIMULACIÓN DEL DADO;
+    #delimit ;
     /* ENTEROS 1 A 6 CON EL MISMO PESO */
     generate dado = runiformint(1,6);
         label var dado "Dado";
@@ -104,6 +109,7 @@
 *3. DISTRIBUCIÓN BERNOULLI;
 
 *3.1 FDP: COMPRA (1) O NO COMPRA (0), p = 0.3;
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* DOS VALORES */
@@ -120,6 +126,7 @@
     twoway dropline x_fdp x, xlabel(0 1) name(bern_fdp, replace);
 
 *3.2 EJEMPLO;
+    #delimit ;
     /* Var[X] = p(1 - p) */
     display 0.3*0.7;
     /* DESVIACIÓN ESTÁNDAR */
@@ -128,6 +135,7 @@
     display 0.3/0.7;
 
 *3.3 SIMULACIÓN DESDE LA UNIFORME;
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* 1,000 LLAMADAS */
@@ -146,6 +154,7 @@
 *4. DISTRIBUCIÓN BINOMIAL;
 
 *4.1 FDP Y FDA: n = 10 LLAMADAS, p = 0.3;
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* k = 0, 1, ..., 10 */
@@ -167,6 +176,7 @@
     graph combine bin_fdp bin_fda, cols(1) name(bin, replace);
 
 *4.2 EJEMPLO;
+    #delimit ;
     /* EXACTAMENTE 3 COMPRAS: 0.267 */
     display binomialp(10, 3, 0.3);
     /* AL MENOS UNA COMPRA: 1 - P(X = 0) = 0.972 */
@@ -179,6 +189,7 @@
     display binomialp(3, 2, 0.7);
 
 *4.3 SIMULACIÓN;
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* 1,000 ASESORES, CADA UNO HACE 10 LLAMADAS */
@@ -194,6 +205,7 @@
     histogram compras, discrete name(h_bin, replace);
 
 *4.4 FORMA SEGÚN p (n = 60);
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* k = 0, 1, ..., 60 */
@@ -217,6 +229,7 @@
 *5. DISTRIBUCIÓN GEOMÉTRICA;
 
 *5.1 FDP Y FDA: LLAMADAS HASTA LA PRIMERA COMPRA, p = 0.3;
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* k = 1, 2, ..., 20 */
@@ -238,6 +251,7 @@
     graph combine geom_fdp geom_fda, cols(1) name(geom, replace);
 
 *5.2 EJEMPLO;
+    #delimit ;
     /* PRIMERA COMPRA EN LA TERCERA LLAMADA: 0.147 */
     display 0.7^2*0.3;
     /* MÁS DE 5 LLAMADAS: 0.168 */
@@ -246,6 +260,7 @@
     display 1/0.3;
 
 *5.3 SIMULACIÓN;
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* 1,000 ASESORES */
@@ -265,6 +280,7 @@
 *EN STATA EL PARÁMETRO ES LA MEDIA 1/LAMBDA: LAMBDA = 2 -> 0.5;
 
 *6.1 FDP Y FDA: TIEMPO ENTRE LLAMADAS, LAMBDA = 2 POR MINUTO;
+    #delimit ;
     /* FDP */
     twoway function y = exponentialden(0.5, x), range(0 3) name(exp_fdp, replace);
     /* FDA */
@@ -273,6 +289,7 @@
     graph combine exp_fdp exp_fda, cols(1) name(expo, replace);
 
 *6.2 EJEMPLO;
+    #delimit ;
     /* TIEMPO ESPERADO: 1/2 = 0.5 MINUTOS */
     display 1/2;
     /* MÁS DE UN MINUTO SIN LLAMADAS: 0.135 */
@@ -281,6 +298,7 @@
     display exponential(0.5, 0.25);
 
 *6.3 SIMULACIÓN VS TEORÍA;
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* 1,000 TIEMPOS ENTRE LLAMADAS */
@@ -305,6 +323,7 @@
 *7. DISTRIBUCIÓN POISSON;
 
 *7.1 FDP Y FDA: LLAMADAS EN UN MINUTO, LAMBDA = 2;
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* k = 0, 1, ..., 10 */
@@ -326,6 +345,7 @@
     graph combine pois_fdp pois_fda, cols(1) name(pois, replace);
 
 *7.2 EJEMPLO;
+    #delimit ;
     /* NINGUNA LLAMADA: 0.135, IGUAL A P(T > 1) DE LA EXPONENCIAL */
     display poissonp(2, 0);
     /* EXACTAMENTE 3 LLAMADAS: 0.180 */
@@ -334,6 +354,7 @@
     display poisson(2, 2);
 
 *7.3 SIMULACIÓN;
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* 1,000 MINUTOS */
@@ -349,6 +370,7 @@
     histogram llamadas, discrete name(h_pois, replace);
 
 *7.4 DE LA POISSON A LA NORMAL: LAMBDA = 120 POR HORA;
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* k = 80, ..., 160 */
@@ -379,6 +401,7 @@
 *8. DISTRIBUCIÓN NORMAL;
 
 *8.1 FDP Y FDA: LLAMADAS POR HORA N(120, 120);
+    #delimit ;
     /* FDP */
     twoway function y = normalden(x, 120, sqrt(120)), range(80 160) name(norm_fdp, replace);
     /* FDA */
@@ -387,6 +410,7 @@
     graph combine norm_fdp norm_fda, cols(1) name(norm, replace);
 
 *8.2 EJEMPLO;
+    #delimit ;
     /* z = (140.5 - 120)/RAIZ(120) = 1.87 */
     display (140.5 - 120)/sqrt(120);
     /* P(Z > 1.87) = 0.031 */
@@ -397,6 +421,7 @@
     display 120 + invnormal(0.99)*sqrt(120);
 
 *8.3 SIMULACIÓN N(0,1);
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* 1,000 OBSERVACIONES */
@@ -430,6 +455,7 @@
         ;
 
 *8.4 SUMA DE NORMALES;
+    #delimit ;
     /* n4 = n2 + n3 */
     generate n4 = n2 + n3;
         label var n4 "n4 = n2 + n3";
@@ -442,6 +468,7 @@
 *9. DISTRIBUCIÓN LOGNORMAL;
 
 *9.1 FDP Y FDA: PRECIO DE APARTAMENTOS, LN(PRECIO) ~ N(6, 0.5^2);
+    #delimit ;
     /* FDP: f(x) = NORMAL(LN x)/x; LÍNEAS EN MEDIANA (403) Y MEDIA (457) */
     twoway function y = normalden(ln(x), 6, 0.5)/x, range(1 1500) xline(403 457) name(lnorm_fdp, replace);
     /* FDA */
@@ -450,6 +477,7 @@
     graph combine lnorm_fdp lnorm_fda, cols(1) name(lnorm, replace);
 
 *9.2 EJEMPLO;
+    #delimit ;
     /* MEDIANA: e^6 = 403 MILLONES */
     display exp(6);
     /* MEDIA: e^(6 + 0.25/2) = 457 MILLONES */
@@ -458,6 +486,7 @@
     display 1 - normal((ln(600) - 6)/0.5);
 
 *9.3 SIMULACIÓN;
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* 1,000 APARTAMENTOS */
@@ -487,6 +516,7 @@
 *10. DISTRIBUCIÓN t-STUDENT;
 
 *10.1 FDP: t CON 1, 2, 3 Y 15 GRADOS DE LIBERTAD, Y LA NORMAL;
+    #delimit ;
     twoway
         (function y = tden(1, x), range(-4 4))
         (function y = tden(2, x), range(-4 4))
@@ -499,6 +529,7 @@
         ;
 
 *10.2 EJEMPLO: n = 16, PROMEDIO = 5.2, s = 1.2;
+    #delimit ;
     /* t(15; 0.975) = 2.131 */
     display invttail(15, 0.025);
     /* LÍMITE INFERIOR: 4.56 */
@@ -514,6 +545,7 @@
 *11. DISTRIBUCIÓN CHI-CUADRADO;
 
 *11.1 FDP: 1, 2, 3, 10 Y 15 GRADOS DE LIBERTAD;
+    #delimit ;
     twoway
         (function y = chi2den(1, x), range(0 35))
         (function y = chi2den(2, x), range(0 35))
@@ -526,6 +558,7 @@
         ;
 
 *11.2 EJEMPLO: n = 16, s^2 = 1.44;
+    #delimit ;
     /* PERCENTIL 2.5: 6.262 */
     display invchi2(15, 0.025);
     /* PERCENTIL 97.5: 27.488 */
@@ -536,6 +569,7 @@
     display 15*1.44/invchi2(15, 0.025);
 
 *11.3 CHI-CUADRADO CON 2 GL = EXPONENCIAL CON LAMBDA = 1/2 (MEDIA 2);
+    #delimit ;
     twoway
         (function y = chi2den(2, x), range(0 10) lwidth(thick))
         (function y = exponentialden(2, x), range(0 10))
@@ -549,6 +583,7 @@
 *EN STATA gammaden(FORMA, ESCALA, 0, x); ESCALA = 1/LAMBDA = 0.5;
 
 *12.1 FDP Y FDA: TIEMPO HASTA LA TERCERA LLAMADA, Gamma(3, 2);
+    #delimit ;
     /* FDP, CON LA EXPONENCIAL (FORMA 1) PARA COMPARAR */
     twoway
         (function y = gammaden(3, 0.5, 0, x), range(0 5))
@@ -563,6 +598,7 @@
     graph combine gamma_fdp gamma_fda, cols(1) name(gamma, replace);
 
 *12.2 EJEMPLO;
+    #delimit ;
     /* E[T] = 3/2 = 1.5 MINUTOS */
     display 3/2;
     /* Var[T] = 3/4 */
@@ -573,6 +609,7 @@
     display 1 - poisson(2, 2);
 
 *12.3 SIMULACIÓN VS TEORÍA;
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* 1,000 TIEMPOS */
@@ -597,6 +634,7 @@
 *13. DISTRIBUCIÓN BETA;
 
 *13.1 FDP: A PRIORI Beta(1,1) Y A POSTERIORI Beta(8,4);
+    #delimit ;
     twoway
         (function y = betaden(1, 1, x), range(0 1))
         (function y = betaden(8, 4, x), range(0 1))
@@ -609,6 +647,7 @@
     twoway function y = ibeta(8, 4, x), range(0 1) name(beta_fda, replace);
 
 *13.2 EJEMPLO: 7 COMPRAS EN 10 LLAMADAS;
+    #delimit ;
     /* MEDIA A POSTERIORI: 8/12 = 0.667 */
     display 8/12;
     /* DESVIACIÓN ESTÁNDAR: 0.131 */
@@ -617,6 +656,7 @@
     display 1 - ibeta(8, 4, 0.5);
 
 *13.3 SIMULACIÓN DESDE DOS GAMMA: W = X/(X + Y);
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* 1,000 OBSERVACIONES */
@@ -643,6 +683,7 @@
 
 *********************************************************************;
 *14. OTRA DISTRIBUCIÓN: F;
+    #delimit ;
 
     /* DENSIDAD F CON (1,1), (2,5), (5,10) Y (10,20) GRADOS DE LIBERTAD */
     twoway
@@ -659,6 +700,7 @@
 *15. DISTRIBUCIÓN MUESTRAL DE LA MEDIA;
 
 *15.1 POBLACIÓN NORMAL N(500,150);
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* POBLACIÓN DE 1,000,000 */
@@ -687,6 +729,7 @@
     tabstat muestra_media, statistics(mean sd);
 
 *15.2 POBLACIÓN UNIFORME U(0,1);
+    #delimit ;
     /* BORRAR DATOS */
     clear;
     /* POBLACIÓN DE 1,000,000 */
@@ -715,6 +758,7 @@
     tabstat muestra_media, statistics(mean sd);
 
 *15.3 DATOS REALES: ESTATURA DE ESTUDIANTES;
+    #delimit ;
     /* ENCUESTA DE ESTUDIANTES */
     use http://rodrigotaborda.com/ad/data/ee/encuesta_estudiantes_202yxx_old.dta, clear;
     /* ESTATURA Y GÉNERO */
