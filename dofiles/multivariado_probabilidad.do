@@ -42,7 +42,23 @@
     /* Var[X] = (6^2 - 1)/12 = 35/12 */
     display (6^2 - 1)/12;
 
-*2.2 CONTINUA: ESPERA DEL BUS U(0,15);
+*2.2 DISCRETA: SIMULACIÓN DEL DADO;
+    #delimit ;
+    /* BORRAR DATOS */
+    clear;
+    /* 1,000 OBSERVACIONES */
+    set obs 1000;
+    /* SEMILLA */
+    set seed 123456;
+    /* ENTEROS 1 A 6 CON EL MISMO PESO */
+    generate dado = runiformint(1,6);
+        label var dado "Dado";
+    /* UNA BARRA POR VALOR */
+    histogram dado, discrete name(h_dado, replace);
+    /* PROMEDIO CERCA DE 3.5 */
+    summarize dado;
+
+*2.3 CONTINUA: ESPERA DEL BUS U(0,15);
     #delimit ;
     /* FDP: f(x) = 1/15 */
     twoway function y = 1/15, range(0 15) name(unif_c_fdp, replace);
@@ -57,7 +73,7 @@
     /* DESVIACIÓN ESTÁNDAR: 15/RAIZ(12) */
     display 15/sqrt(12);
 
-*2.3 SIMULACIÓN U(0,1);
+*2.4 CONTINUA: SIMULACIÓN U(0,1);
     #delimit ;
     /* BORRAR DATOS */
     clear;
@@ -80,7 +96,7 @@
     /* MISMA SEMILLA, MISMOS NÚMEROS: UNA LÍNEA RECTA */
     scatter u1 u2, name(s_u1u2, replace);
 
-*2.4 SIMULACIÓN U(1,5);
+*2.5 CONTINUA: SIMULACIÓN U(1,5);
     #delimit ;
     /* BORRAR DATOS */
     clear;
@@ -100,22 +116,6 @@
     summarize u3 u3a;
     /* HISTOGRAMA */
     histogram u3, name(h_u3, replace);
-
-*2.5 SIMULACIÓN DEL DADO;
-    #delimit ;
-    /* BORRAR DATOS */
-    clear;
-    /* 1,000 OBSERVACIONES */
-    set obs 1000;
-    /* SEMILLA */
-    set seed 123456;
-    /* ENTEROS 1 A 6 CON EL MISMO PESO */
-    generate dado = runiformint(1,6);
-        label var dado "Dado";
-    /* UNA BARRA POR VALOR */
-    histogram dado, discrete name(h_dado, replace);
-    /* PROMEDIO CERCA DE 3.5 */
-    summarize dado;
 
 *********************************************************************;
 *3. DISTRIBUCIÓN BERNOULLI;
